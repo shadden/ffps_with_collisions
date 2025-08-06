@@ -21,7 +21,7 @@ def get_sim(t, m, a_10, r_pl_in_R_earth, Mstar = 1, Rstar_in_R_Sun = 1, inc_scal
     sim.integrator = 'ias15' 
     r_star = Rstar_in_R_Sun * R_SUN_IN_AU
     sim.add(m=Mstar,r = r_star) 
-    da_by_a = lammers_inst_law(t,m) 
+    da_by_a = lammers_inst_law(t,m / Mstar) 
     ai = a_10
     r_pl = r_pl_in_R_earth * R_EARTH_IN_AU 
     for i in range(5): 
@@ -55,10 +55,16 @@ def main():
         sim = rb.Simulation(sa_path)
     else:
         print(f"Starting new simulation.")
-        t_inst = 10**np.random.uniform(4,5)
+        mpl = args.Mpl * M_EARTH_IN_MSUN
+        mstar = args.Mstar 
+        if mpl < 1e-4 * mstar:
+            t_inst = 10**np.random.uniform(4,5)
+        else:
+            t_inst = 10**np.random.uniform(3,4)
+        print(f"Target instability time (in orbits): {t_inst:.1f}")
         sim = get_sim(
                 t_inst,
-                args.Mpl * M_EARTH_IN_MSUN,
+                mpl,
                 args.a0,
                 args.Rpl,
                 Mstar = args.Mstar,
